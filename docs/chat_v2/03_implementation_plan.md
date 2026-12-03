@@ -15,3 +15,4 @@
 
 ## 進捗メモ
 - 2026-12-03 A〜D を実装（ファイル構成は 02_design.md の DES-CHAT-V2-008。ブラウザ側に messages.js を追加し設計書へ反映）。検証環境（DB なし）で型検査・画面・入力拒否を確認後、Claude が内蔵ブラウザで localhost:3000 に対して A〜D のテストを実施（04_test_results.md）
+- 2026-12-03 E：ローカル 2 プロセスで同時入室・配信・別インスタンスでの再入室を確認。試験中に room:leave の ack を受け取れない不具合を発見し、chatV2Socket.ts に splitArgs を追加して修正

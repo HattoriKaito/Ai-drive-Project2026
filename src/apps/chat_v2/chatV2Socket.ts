@@ -16,6 +16,13 @@ const reply = (ack: unknown, response: Record<string, unknown>): void => {
 
 const roomKey = (roomId: number): string => `room:${roomId}`;
 
+// 受け取った引数を「本文」と「ack」に分ける。本文なしで送られた場合は最初の引数が ack になるため、最後の引数が関数ならそれを ack とする
+function splitArgs(args: unknown[]): { payload: unknown; ack: unknown } {
+  const last = args[args.length - 1];
+  if (typeof last === 'function') return { payload: args.length > 1 ? args[0] : undefined, ack: last };
+  return { payload: args[0], ack: undefined };
+}
+
 // 接続元IP（Vercelではx-forwarded-forの先頭）。試行制限のキーに使い、保存時はハッシュにする
 function clientIpOf(socket: Socket): string {
   const forwarded = socket.handshake.headers['x-forwarded-for'];
@@ -90,11 +97,12 @@ export function initChatV2(io: Server): void {
       }
     };
 
-    socket.on('room:join', (payload: unknown, ack: unknown) => handleEntry('join', payload, ack));
-    socket.on('room:rejoin', (payload: unknown, ack: unknown) => handleEntry('rejoin', payload, ack));
+    socket.on('room:join', (...args: unknown[]) => { const { payload, ack } = splitArgs(args); return handleEntry('join', payload, ack); });
+    socket.on('room:rejoin', (...args: unknown[]) => { const { payload, ack } = splitArgs(args); return handleEntry('rejoin', payload, ack); });
 
     // 明示退出：席を解放してルームから外す
-    socket.on('room:leave', async (_payload: unknown, ack: unknown) => {
+    socket.on('room:leave', async (...args: unknown[]) => {
+      const { ack } = splitArgs(args);
       const member = members.get(socket.id);
       try {
         if (member) await leave(member.seatId);
@@ -107,7 +115,8 @@ export function initChatV2(io: Server): void {
     });
 
     // 投稿：入室資格の確認 → 検証 → 保存 → 同じルームへ配信
-    socket.on('message:send', async (payload: unknown, ack: unknown) => {
+    socket.on('message:send', async (...args: unknown[]) => {
+      const { payload, ack } = splitArgs(args);
       const member = members.get(socket.id);
       if (!member) return reply(ack, { ok: false, code: 'NOT_IN_ROOM' });
       try {
