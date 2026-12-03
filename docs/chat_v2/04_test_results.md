@@ -27,6 +27,7 @@
 | TST-CHAT-V2-018 | 008／REQ-016／DES-001 | Local | ― | /、/chat（V1 の入室・投稿）、/todo、/todo-v2、/ai、/ai/v2、/api/db-check、存在しない URL | 従来どおり、V1 は 5 部屋に数えない | 応答、一覧の件数 |
 | TST-CHAT-V2-019 | 009／REQ-017／DES-008 | ― | ― | 設計書の表と実装のファイル・import を照合し、作成・入室・投稿・退出の経路をたどる | 設計と一致 | 設計書、ソース |
 | TST-CHAT-V2-020 | 003／REQ-016 | Local | ― | `<img src=x onerror=alert(1)>` を投稿 | 文字のまま表示、要素は作られない | 画面 |
+| TST-CHAT-V2-021 | 007／REQ-015／DES-005 | Production | main マージ後 | 接続、作成・入室・誤パスワード・送受信・切断中の席保持・再入室・退出 | すぐ接続でき、Local・Preview と同じ結果 | ack、一覧の席数、Network |
 
 ## 後半：実行結果
 - ブランチ：feature/chat-v2（Local の試験は f3b1666 の直前の作業ツリー、Preview は f3b1666）
@@ -55,6 +56,7 @@
 | TST-CHAT-V2-018 | 12-03 14:53 | Local | /・/chat・/todo・/todo-v2・/ai・/ai/v2・/api/db-check は 200、存在しない URL は 404。V1 は入室（履歴 10 件）・投稿ともに成功。V2 の部屋数は 4 のまま | 合格 | 応答、一覧の件数 |
 | TST-CHAT-V2-019 | ― | ― | 未実施 | 未実施 | 設計書と実装の照合を本人が行う |
 | TST-CHAT-V2-020 | 12-03 14:49 | Local | 文字のまま表示、img 要素は 0 | 合格 | 画面 |
+| TST-CHAT-V2-021 | 12-03 15:12〜15:16 | Production（https://ai-drive-project2026-tau-ochre.vercel.app/chat/v2/、main マージ後） | 既定のトランスポート（polling から開始）では、sid 付きの polling 要求が 400 を繰り返し、5 接続中 0 接続が 8 秒以内につながらなかった。画面も「再接続中…」が約 10 秒続いてから「接続済み」。WebSocket だけの接続では 5 接続すべてすぐにつながった。WebSocket だけで、ルーム作成 201 → 2 接続が入室 ok（instanceId 1fb11719）→ 誤ったパスワードは WRONG_PASSWORD → 投稿がもう一方に 1 件届く → 切断しても 2 席のまま → トークンで再入室 ok（履歴 1 件、2 席のまま）→ 2 接続とも退出 ok、0 席 | 一部合格 | サーバー側の機能は合格。接続が遅い問題は public/chat_v2/socket.js を WebSocket だけにする修正で対応（修正後の本番確認は未実施） |
 
 ## 補足
 - TST-CHAT-V2-015 の確認中、別のルーム（班B）の接続を班Gの接続と取り違えて「終了後の投稿」を 1 件送信した。班B の投稿として正しく保存・表示されており、班G への投稿は NOT_IN_ROOM で拒否されたことを改めて確認した

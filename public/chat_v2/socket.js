@@ -3,7 +3,9 @@ const ACK_TIMEOUT_MS = 10_000;
 
 export function connectChatSocket() {
   // io は /socket.io/socket.io.js が用意するグローバル関数
-  const socket = window.io('/chat-v2');
+  // Vercelでは複数インスタンスに振り分けられ、polling の続きの要求が別インスタンスに届くと
+  // 400（セッション不明）で接続できない。1本の接続で同じインスタンスにつながる WebSocket だけを使う
+  const socket = window.io('/chat-v2', { transports: ['websocket'] });
 
   // ackを待つ送信。応答がなければ TIMEOUT
   async function request(event, payload) {
