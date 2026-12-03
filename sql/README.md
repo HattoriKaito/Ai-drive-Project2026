@@ -9,3 +9,4 @@ SQL ファイルは Git に保存するだけでは実行されない。Neon SQL
 | ai/030_create_ai_qa_logs.sql | patient-recipe-90853169 / production（Primary） / neondb | 2026-11-25 | 成功（CREATE TABLE・CREATE INDEX）。実行前の SELECT でテーブル未作成を確認後、作成 |
 | ai/040_create_ai_conversations.sql | patient-recipe-90853169 / production（Primary） / neondb | 2026-11-25 | 成功（CREATE 3 件：ai_conversations、ai_conversation_turns、インデックス） |
 | chat/040_create_chat_messages.sql | patient-recipe-90853169 / production（Primary） / neondb | 2026-11-25 | 成功（chat_messages・chat_room_seats とインデックス。/chat での保存・履歴表示で確認） |
+| chat_v2/050_create_chat_v2_tables.sql | patient-recipe-90853169 / production（Primary） / neondb | 2026-12-03 | 成功（CREATE 8 件：4 テーブルとインデックス） |
