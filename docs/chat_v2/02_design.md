@@ -78,7 +78,7 @@ sql/chat_v2/050_create_chat_v2_tables.sql
 | Socket.IO＋Redis Adapter | Redis の Pub/Sub でサーバー間に配信 | 不採用。Redis（Upstash など）の追加と接続情報の管理が必要。V1 で DB 同期が動いている |
 | DB 同期 | 各サーバーが 2 秒ごとに、自分の接続がいるルームの「最後に確認した ID より新しい投稿」を取得して配信 | 採用。V1 と同じ方式。別インスタンス間の遅れは最大約 2 秒 |
 - 自分で保存した投稿はすぐ配信し、ID を記録して二重配信を防ぐ。ブラウザも ID で重複を除く
-- Vercel：index.ts の httpServer.listen で起動（V1 と同じ）。トランスポートは Socket.IO の既定（polling で始めて WebSocket に切り替え）。V1 の Preview では polling のまま動作した。インスタンスの識別のため、各サーバーは起動時に instanceId を作り、入室の ack と `[chat-v2]` ログに含める
+- Vercel：index.ts の httpServer.listen で起動（V1 と同じ）。トランスポートは WebSocket だけ（`transports: ['websocket']`）。当初は Socket.IO の既定（polling で始めて WebSocket に切り替え）だったが、本番では polling の続きの要求が別インスタンスに届いて 400 になり、接続まで 10 秒前後かかったため変更した（TST-CHAT-V2-021）。インスタンスの識別のため、各サーバーは起動時に instanceId を作り、入室の ack と `[chat-v2]` ログに含める
 - 共有サービス（Neon）障害時：DB_UNAVAILABLE を返し、画面は「サーバーに接続できません」と表示して投稿を止める
 - Preview での検証：入室・送受信・再入室を確認し、ack の instanceId が異なる 2 接続を得られた場合だけ「別インスタンス」と判定する。得られなければ未実施とし、ローカル 2 プロセスの結果を別に記録する
 
