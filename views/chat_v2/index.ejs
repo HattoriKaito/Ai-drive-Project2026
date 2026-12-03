@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>チャットV2（ルーム）</title>
+  <link rel="stylesheet" href="/chat_v2/style.css">
+</head>
+<body>
+  <main class="cv2" id="cv2-app"
+    data-name-max="<%= limits.NAME_MAX %>" data-password-min="<%= limits.PASSWORD_MIN %>" data-password-max="<%= limits.PASSWORD_MAX %>"
+    data-duration-min="<%= limits.DURATION_MIN %>" data-duration-max="<%= limits.DURATION_MAX %>"
+    data-username-max="<%= limits.USERNAME_MAX %>" data-comment-max="<%= limits.COMMENT_MAX %>">
+    <nav class="cv2-nav">
+      <a href="/">TOP</a>
+      <a href="/chat">全体チャット（V1）</a>
+    </nav>
+    <div class="cv2-header">
+      <h1>チャットV2 <span class="cv2-sub">パスワード付きルーム</span></h1>
+      <span id="cv2-connection" class="cv2-connection is-connecting" role="status" aria-live="polite">接続中…</span>
+    </div>
+    <p id="cv2-notice" class="cv2-notice" role="alert" hidden></p>
+
+    <!-- 一覧・作成・入室 -->
+    <section id="cv2-list-view">
+      <div class="cv2-columns">
+        <section class="cv2-card" aria-labelledby="cv2-rooms-title">
+          <h2 id="cv2-rooms-title">開催中のルーム（最大5部屋）</h2>
+          <p id="cv2-rooms-empty" class="cv2-muted" hidden>開催中のルームはありません。</p>
+          <ul id="cv2-rooms" class="cv2-rooms"></ul>
+
+          <form id="cv2-join-form" class="cv2-form" novalidate hidden>
+            <h3>「<span id="cv2-join-name"></span>」に入室</h3>
+            <label for="cv2-join-password">パスワード</label>
+            <input type="password" id="cv2-join-password" autocomplete="off">
+            <div class="cv2-actions">
+              <button type="submit" id="cv2-join-submit">入室</button>
+              <button type="button" id="cv2-join-cancel" class="cv2-secondary">キャンセル</button>
+            </div>
+            <p id="cv2-join-error" class="cv2-error" role="alert" hidden></p>
+          </form>
+        </section>
+
+        <section class="cv2-card" aria-labelledby="cv2-create-title">
+          <h2 id="cv2-create-title">ルームを作成</h2>
+          <form id="cv2-create-form" class="cv2-form" novalidate>
+            <label for="cv2-create-name">ルーム名（<%= limits.NAME_MAX %>文字まで）</label>
+            <input type="text" id="cv2-create-name" autocomplete="off">
+            <label for="cv2-create-password">パスワード（<%= limits.PASSWORD_MIN %>〜<%= limits.PASSWORD_MAX %>文字）</label>
+            <input type="password" id="cv2-create-password" autocomplete="new-password">
+            <label for="cv2-create-duration">維持時間（<%= limits.DURATION_MIN %>〜<%= limits.DURATION_MAX %>分の整数）</label>
+            <input type="text" id="cv2-create-duration" inputmode="numeric" placeholder="例：30">
+            <div class="cv2-actions"><button type="submit" id="cv2-create-submit">作成</button></div>
+            <p id="cv2-create-error" class="cv2-error" role="alert" hidden></p>
+            <p id="cv2-create-done" class="cv2-done" role="status" hidden></p>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- 会話 -->
+    <section id="cv2-chat-view" class="cv2-card" hidden>
+      <div class="cv2-chat-head">
+        <h2 id="cv2-chat-title"></h2>
+        <span id="cv2-chat-ends" class="cv2-muted"></span>
+        <button type="button" id="cv2-leave" class="cv2-secondary">退出</button>
+      </div>
+      <div class="cv2-messages" id="cv2-messages-box">
+        <p id="cv2-messages-empty" class="cv2-muted" hidden>まだメッセージがありません。</p>
+        <ol id="cv2-messages" class="cv2-message-list"></ol>
+      </div>
+      <form id="cv2-send-form" class="cv2-send" novalidate>
+        <div>
+          <label for="cv2-username">ユーザー名（<%= limits.USERNAME_MAX %>文字まで）</label>
+          <input type="text" id="cv2-username" autocomplete="nickname">
+        </div>
+        <div>
+          <label for="cv2-comment">コメント（<%= limits.COMMENT_MAX %>文字まで）</label>
+          <textarea id="cv2-comment" rows="2"></textarea>
+        </div>
+        <button type="submit" id="cv2-send-submit">送信</button>
+      </form>
+      <p id="cv2-send-error" class="cv2-error" role="alert" hidden></p>
+    </section>
+
+    <p class="cv2-note">※ 授業用のデモです。架空の内容だけを入力してください。パスワードは他のサイトと同じものを使わないでください。</p>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/chat_v2/app.js"></script>
+</body>
+</html>
